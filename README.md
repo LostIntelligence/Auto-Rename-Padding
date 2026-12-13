@@ -53,6 +53,7 @@ or
 - It does not rename files in the top-level directory itself.
 - It only touches files that are recognized as images or videos.
 - It uses temporary names internally while renaming, then restores the final names safely.
+- It leaves configured skipped filenames and blocked extensions untouched.
 
 ## Example
 
@@ -75,6 +76,34 @@ image10.jpg
 ```
 
 depending on the largest numbered image in that directory.
+
+## Skipped files and blocked extensions
+
+The script leaves the following filenames alone by default:
+
+- `thumbs.db`
+- `desktop.ini`
+- `ehthumbs.db`
+- `folder.jpg.ini`
+
+To customize this list or block additional file types, edit the `SKIPPED_FILENAMES` and `BLOCKED_EXTENSIONS` arrays near the top of `Number-Adjust.sh`:
+
+```bash
+SKIPPED_FILENAMES=(
+thumbs.db
+desktop.ini
+ehthumbs.db
+folder.jpg.ini
+)
+
+BLOCKED_EXTENSIONS=(
+txt
+nfo
+srt
+)
+```
+
+Skipped filename matching is case-insensitive. Blocked extensions are also case-insensitive and should be written without a dot.
 
 ## License
 

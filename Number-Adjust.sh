@@ -110,6 +110,53 @@ preview
 )
 
 # ==============================================================
+# SKIPPED FILES AND EXTENSIONS
+# ==============================================================
+
+# Exact filenames that are always left alone (matched case-insensitively).
+SKIPPED_FILENAMES=(
+thumbs.db
+desktop.ini
+ehthumbs.db
+folder.jpg.ini
+)
+
+# Extensions that are always left alone.
+# Add extensions here without a dot, for example:
+# BLOCKED_EXTENSIONS=(txt nfo srt)
+BLOCKED_EXTENSIONS=(
+)
+
+is_skipped_filename()
+{
+  local name="${1,,}"
+  local skipped
+
+  for skipped in "${SKIPPED_FILENAMES[@]}"; do
+    [[ "$name" == "${skipped,,}" ]] && return 0
+  done
+
+  return 1
+}
+
+is_blocked_extension()
+{
+  local file="$1"
+  local ext="${file##*.}"
+  local blocked
+
+  [[ "$file" == "$ext" ]] && return 1
+
+  ext="${ext,,}"
+
+  for blocked in "${BLOCKED_EXTENSIONS[@]}"; do
+    [[ "$ext" == "${blocked,,}" ]] && return 0
+  done
+
+  return 1
+}
+
+# ==============================================================
 # TEST IMAGE
 # ==============================================================
 
@@ -432,6 +479,8 @@ find . \
     name=$(basename "$file")
 
     is_image "$name" || continue
+    is_skipped_filename "$name" && continue
+    is_blocked_extension "$name" && continue
 
     is_special_image "$name" && continue
 
@@ -541,6 +590,9 @@ find . \
 
     is_image "$name" || continue
 
+    is_skipped_filename "$name" && continue
+    is_blocked_extension "$name" && continue
+
     is_special_image "$name" && continue
 
     stem="${name%.*}"
@@ -648,6 +700,8 @@ find . \
       numbered_name=$(basename "$numbered_file")
 
       is_image "$numbered_name" || continue
+      is_skipped_filename "$numbered_name" && continue
+      is_blocked_extension "$numbered_name" && continue
       is_special_image "$numbered_name" && continue
 
       if ! extract_last_number "$numbered_name"; then
@@ -712,11 +766,9 @@ find . \
 
     name=$(basename "$file")
 
-    case "${name,,}" in
-      thumbs.db|desktop.ini|ehthumbs.db|folder.jpg.ini)
-      continue
-      ;;
-    esac
+    is_skipped_filename "$name" && continue
+    is_blocked_extension "$name" && continue
+
     # ------------------------------------------------------
     # Already processed.
     # ------------------------------------------------------
